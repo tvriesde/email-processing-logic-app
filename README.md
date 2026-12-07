@@ -6,6 +6,35 @@ It returns plain text **`YES`** or **`NO`**, designed to be called directly from
 
 > **Note on Microsoft Agent Framework & Node.js:** Microsoft Agent Framework currently provides SDKs for **.NET (C#)** and **Python** only. For **Node.js**, this app uses the official Microsoft Foundry SDK (`@azure/ai-projects` v2 + `@azure/identity`), creating and invoking a managed Foundry Prompt Agent in `logic-apps-agentic-test-proj` via Managed Identity (no API keys).
 
+## Architecture
+
+The existing Logic App receives an Office 365 email, posts its subject and body to the Function App, and checks whether the response is `YES`. As observed on 7 December 2026, both condition branches are empty: the workflow classifies emails but does not reset passwords or initiate a support action.
+
+```mermaid
+graph TB
+    Mail["Office 365 mailbox"] -->|"New email"| Trigger["Existing Logic App: email-logic-app-test<br/>When a new email arrives V3"]
+    Trigger --> HTTP["HTTP action<br/>POST subject and body"]
+    HTTP -->|"HTTPS + function key"| Function["Function App<br/>Node.js 22, Linux Basic B1"]
+    Function -->|"Email text and agent request"| Foundry["Microsoft Foundry project<br/>password-request-classifier<br/>gpt-6.2-sol"]
+    Foundry -->|"Classification"| Function
+    Function -->|"YES or NO"| HTTP
+    HTTP -->|"On success"| Condition{"Response equals YES?"}
+    Condition -->|"YES"| True["True branch: no actions"]
+    Condition -->|"NO"| False["False branch: no actions"]
+
+    Identity["User-assigned managed identity"] -.->|"Foundry and storage RBAC"| Foundry
+    Function -->|"Uses"| Identity
+    Function -->|"Outbound VNet integration"| VNet["VNet + private DNS"]
+    VNet -->|"Blob, queue and table private endpoints"| Storage["Function host storage<br/>Public access and shared keys disabled"]
+    Identity -.->|"Storage data roles"| Storage
+    Function -->|"Telemetry"| Insights["Application Insights"]
+    Insights -->|"Workspace-based telemetry"| Logs["Log Analytics workspace"]
+```
+
+The Logic App uses the Function App's public HTTPS endpoint; private connectivity is used for the Function host's storage. The Function authenticates to Foundry with its managed identity.
+
+See the [detailed architecture design](./logic-apps-agentic-test-architecture.md) for the resource inventory, security considerations and deployment snapshot, or open the [editable diagram](./logic-apps-agentic-test-architecture.excalidraw) in Excalidraw.
+
 ## Project Structure
 
 - [src/agent.ts](./src/agent.ts) — Creates/reuses the Foundry Prompt Agent (`password-request-classifier`) on `gpt-6.2-sol` and normalizes output to `YES` or `NO`.
@@ -32,6 +61,8 @@ Because `agentic-test-logic-app` has `disableLocalAuth: true`, authentication us
 - **Cognitive Services OpenAI User** (`5e0bd9bd-7b93-4f28-af87-19fc36ad61bd`)
 
 ## Using in Your Logic App (`email-logic-app-test`)
+
+The existing workflow already contains these steps. To recreate or configure them:
 
 1. After **When a new email arrives (V3)**, add an **HTTP** action (or **Azure Functions** action):
    - **Method**: `POST`
