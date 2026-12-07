@@ -1,0 +1,26 @@
+{
+  "name": "nn-email-logic-app",
+  "version": "1.0.0",
+  "description": "Azure Functions (Node.js/TypeScript) agent that classifies whether an email is a password reset request using Microsoft Foundry",
+  "main": "dist/src/index.js",
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc -w",
+    "clean": "rimraf dist",
+    "prestart": "npm run clean && npm run build",
+    "start": "func start"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "dependencies": {
+    "@azure/ai-projects": "^2.0.0",
+    "@azure/functions": "^4.7.2",
+    "@azure/identity": "^4.10.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "rimraf": "^6.0.1",
+    "typescript": "^5.8.3"
+  }
+}

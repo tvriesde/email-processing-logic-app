@@ -1,0 +1,11 @@
+.git*
+.vscode
+infra
+scripts
+deploy.ps1
+deploy.zip
+local.settings.json
+local.settings.json.example
+README.md
+tsconfig.json
+src

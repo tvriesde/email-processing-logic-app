@@ -1,0 +1,10 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+    "FUNCTIONS_WORKER_RUNTIME": "node",
+    "FOUNDRY_PROJECT_ENDPOINT": "https://agentic-test-logic-app.services.ai.azure.com/api/projects/logic-apps-agentic-test-proj",
+    "FOUNDRY_MODEL_DEPLOYMENT": "gpt-6.2-sol",
+    "FOUNDRY_AGENT_NAME": "password-request-classifier"
+  }
+}
